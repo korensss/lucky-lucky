@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>גלגל המזל</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#101a33;
+      --card2:#0f1730;
+      --text:#e9efff;
+      --muted:#aab6dd;
+      --accent:#6ea8ff;
+      --danger:#ff5c7a;
+      --ok:#3ee6a8;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      --ring: rgba(110,168,255,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans Hebrew", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 70% -10%, rgba(110,168,255,.22), transparent 60%),
+        radial-gradient(900px 700px at 10% 10%, rgba(62,230,168,.16), transparent 55%),
+        var(--bg);
+      min-height:100vh;
+    }
+    header{
+      padding:20px 16px 10px;
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      user-select:none;
+    }
+    .logo{
+      width:40px;height:40px;border-radius:12px;
+      background: linear-gradient(135deg, rgba(110,168,255,.9), rgba(62,230,168,.85));
+      box-shadow: var(--shadow);
+    }
+    h1{font-size:18px;margin:0}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+    main{
+      max-width:1200px;
+      margin:0 auto;
+      padding:8px 16px 26px;
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(16,26,51,.92), rgba(15,23,48,.92));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .card .hd .t{
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .card .hd .t b{font-size:14px}
+    .card .hd .t span{font-size:12px;color:var(--muted)}
+    .card .bd{padding:14px}
+    textarea{
+      width:100%;
+      height:240px;
+      resize:vertical;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.08);
+      outline:none;
+      background: rgba(8,12,26,.6);
+      color:var(--text);
+      line-height:1.4;
+      font-size:14px;
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+    textarea:focus{
+      box-shadow: 0 0 0 4px var(--ring);
+      border-color: rgba(110,168,255,.25);
+    }
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-top:12px;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.16)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(110,168,255,.95), rgba(62,230,168,.9));
+      border-color: transparent;
+      color:#04101c;
+    }
+    .btn.primary:hover{filter:brightness(1.03)}
+    .btn.danger{background: rgba(255,92,122,.12); border-color: rgba(255,92,122,.25)}
+    .btn.danger:hover{background: rgba(255,92,122,.16)}
+    .btn.ok{background: rgba(62,230,168,.12); border-color: rgba(62,230,168,.22)}
+    .btn.ok:hover{background: rgba(62,230,168,.16)}
+    .pill{
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size:12px;
+    }
+    .opt{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.12);
+      margin-top:10px;
+    }
+    .opt label{font-size:13px}
+    input[type="checkbox"]{width:18px;height:18px; accent-color: var(--accent); cursor:pointer}
+    input[type="range"]{width:180px}
+    .muted{color:var(--muted); font-size:12px}
+    .wheelWrap{
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      min-height:520px;
+    }
+    .stage{
+      width:min(520px, 92vw);
+      aspect-ratio:1/1;
+      position:relative;
+      display:grid;
+      place-items:center;
+    }
+    canvas{
+      width:100%;
+      height:100%;
+      border-radius: 50%;
+      box-shadow: var(--shadow);
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.10), rgba(255,255,255,.02) 55%, rgba(0,0,0,.20));
+    }
+    .pointer{
+      position:absolute;
+      top:-8px;
+      left:50%;
+      transform: translateX(-50%);
+      width:0;height:0;
+      border-left:18px solid transparent;
+      border-right:18px solid transparent;
+      border-bottom:28px solid rgba(255,255,255,.92);
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,.45));
+    }
+    .centerBtn{
+      position:absolute;
+      width:120px;height:120px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(8,12,26,.68);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:6px;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+      transition: transform .08s ease, filter .15s ease;
+    }
+    .centerBtn:hover{filter:brightness(1.06)}
+    .centerBtn:active{transform: translateY(1px) scale(.99)}
+    .centerBtn b{font-size:15px}
+    .centerBtn span{font-size:11px;color:var(--muted)}
+    .result{
+      margin-top:12px;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.14);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .result .win{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .result .win .k{font-size:12px;color:var(--muted)}
+    .result .win .v{font-size:16px;font-weight:800}
+    .smallRow{display:flex; gap:10px; flex-wrap:wrap}
+    .toast{
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: rgba(16,26,51,.96);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size:13px;
+      opacity:0;
+      transform: translateY(10px);
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events:none;
+      max-width:min(420px, 90vw);
+      z-index:50;
+    }
+    .toast.show{opacity:1; transform: translateY(0)}
+    .confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:40;
+    }
+    .confetti i{
+      position:absolute;
+      width:10px;height:14px;
+      border-radius:3px;
+      opacity:.95;
+      transform: translateY(-20px);
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(540deg); opacity:.95; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div>
+      <h1>גלגל המזל</h1>
+      <div class="subtitle">בחר פריט אקראי מהשמות שלך</div>
+    </div>
+  </div>
+  <div class="pill" id="countPill">0 פריטים</div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="hd">
+      <div class="t">
+        <b>פריטים</b>
+        <span>כל שורה = פריט בגלגל</span>
+      </div>
+      <button class="btn ok" id="loadDemo">דוגמה</button>
+    </div>
+    <div class="bd">
+      <textarea id="itemsInput" placeholder="הדבק כאן שמות / אפשרויות&#10;למשל:&#10;דני&#10;נועה&#10;אופציה 3&#10;..."></textarea>
+
+      <div class="row">
+        <button class="btn" id="apply">החל על הגלגל</button>
+        <button class="btn" id="shuffleItems">ערבב סדר</button>
+        <button class="btn" id="shuffleColors">ערבב צבעים</button>
+        <button class="btn danger" id="reset">איפוס</button>
+      </div>
+
+      <div class="opt">
+        <input id="removeWinner" type="checkbox" checked />
+        <label for="removeWinner">הסר זוכה אחרי סיבוב</label>
+      </div>
+
+      <div class="opt" style="justify-content:space-between; gap:12px;">
+        <div>
+          <label for="duration"><b>משך סיבוב</b></label>
+          <div class="muted">יותר זמן = יותר דרמה</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input id="duration" type="range" min="3" max="12" step="1" value="7" />
+          <span class="pill"><span id="durVal">7</span>s</span>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="win">
+          <div class="k">זוכה אחרון</div>
+          <div class="v" id="winnerText">—</div>
+        </div>
+        <div class="smallRow">
+          <button class="btn primary" id="spinBtn">סובב 🎡</button>
+          <button class="btn" id="copyWinner">העתק זוכה</button>
+        </div>
+      </div>
+
+      <div class="muted" style="margin-top:10px">
+        טיפ: אפשר גם ללחוץ על הכפתור במרכז הגלגל כדי לסובב.
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hd">
+      <div class="t">
+        <b>הגלגל</b>
+        <span>לוחץ / סובב ובחר</span>
+      </div>
+      <div class="pill" id="statusPill">מוכן</div>
+    </div>
+    <div class="wheelWrap">
+      <div class="stage">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="900" height="900" aria-label="גלגל מזל"></canvas>
+        <div class="centerBtn" id="centerSpin" role="button" tabindex="0" aria-label="סובב">
+          <b>סובב</b>
+          <span>קליק</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+
+  const canvas = $("#wheel");
+  const ctx = canvas.getContext("2d");
+  const itemsInput = $("#itemsInput");
+  const countPill = $("#countPill");
+  const statusPill = $("#statusPill");
+  const winnerText = $("#winnerText");
+  const removeWinner = $("#removeWinner");
+  const duration = $("#duration");
+  const durVal = $("#durVal");
+
+  const btnApply = $("#apply");
+  const btnSpin = $("#spinBtn");
+  const btnCopy = $("#copyWinner");
+  const btnReset = $("#reset");
+  const btnShuffleItems = $("#shuffleItems");
+  const btnShuffleColors = $("#shuffleColors");
+  const btnLoadDemo = $("#loadDemo");
+  const centerSpin = $("#centerSpin");
+
+  const toastEl = $("#toast");
+  const confettiEl = $("#confetti");
+
+  // ---------- State ----------
+  let items = [];
+  let colors = [];
+  let spinning = false;
+
+  // angle where wheel is currently rotated (radians)
+  let baseAngle = 0;
+
+  // for tick sound simulation when pointer crosses slices
+  let lastTickIndex = -1;
+
+  // ---------- Helpers ----------
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  function parseItems(text){
+    return text
+      .split(/\r?\n/)
+      .map(x => x.trim())
+      .filter(Boolean);
+  }
+
+  function makePalette(n){
+    // nice vivid palette in HSL
+    const arr = [];
+    const offset = Math.floor(rand(0, 360));
+    for(let i=0;i<n;i++){
+      const h = (offset + i * (360 / n)) % 360;
+      const s = 78;
+      const l = 52;
+      arr.push(`hsl(${h} ${s}% ${l}%)`);
+    }
+    return arr;
+  }
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function setStatus(text, kind="ready"){
+    statusPill.textContent = text;
+    statusPill.style.borderColor =
+      kind === "spin" ? "rgba(110,168,255,.35)"
+      : kind === "warn" ? "rgba(255,92,122,.35)"
+      : "rgba(255,255,255,.10)";
+    statusPill.style.background =
+      kind === "spin" ? "rgba(110,168,255,.10)"
+      : kind === "warn" ? "rgba(255,92,122,.10)"
+      : "rgba(255,255,255,.06)";
+  }
+
+  // simple "tick" via WebAudio (no external file)
+  let audioCtx = null;
+  function tick(){
+    try{
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "square";
+      o.frequency.value = 900;
+      g.gain.value = 0.04;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.02);
+    }catch(e){}
+  }
+
+  function popConfetti(){
+    confettiEl.innerHTML = "";
+    const count = 80;
+    for(let i=0;i<count;i++){
+      const p = document.createElement("i");
+      const left = rand(0, 100);
+      const delay = rand(0, 0.2);
+      const dur = rand(1.8, 3.2);
+      const size = rand(7, 14);
+      p.style.left = left + "vw";
+      p.style.top = rand(-10, 10) + "vh";
+      p.style.width = size + "px";
+      p.style.height = (size * 1.3) + "px";
+      p.style.animationDuration = dur + "s";
+      p.style.animationDelay = delay + "s";
+      p.style.background = `hsl(${Math.floor(rand(0,360))} 85% 55%)`;
+      p.style.opacity = rand(0.75, 1);
+      confettiEl.appendChild(p);
+    }
+    setTimeout(() => confettiEl.innerHTML = "", 3600);
+  }
+
+  // ---------- Drawing ----------
+  function drawWheel(){
+    const w = canvas.width, h = canvas.height;
+    const cx = w/2, cy = h/2;
+    const r = Math.min(cx, cy) - 14;
+
+    ctx.clearRect(0,0,w,h);
+
+    // ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r+6, 0, Math.PI*2);
+    ctx.strokeStyle = "rgba(255,255,255,.14)";
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    if(items.length === 0){
+      // empty state
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.font = "700 34px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("אין פריטים עדיין", 0, -10);
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.font = "500 20px system-ui, sans-serif";
+      ctx.fillText("הדבק שמות ולחץ “החל על הגלגל”", 0, 28);
+      ctx.restore();
+      return;
+    }
+
+    const n = items.length;
+    const slice = (Math.PI*2) / n;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(baseAngle);
+
+    for(let i=0;i<n;i++){
+      const a0 = i * slice;
+      const a1 = a0 + slice;
+
+      // slice
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.arc(0,0,r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = colors[i % colors.length] || "hsl(210 70% 55%)";
+      ctx.fill();
+
+      // dividers
+      ctx.strokeStyle = "rgba(255,255,255,.22)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // text
+      const label = items[i];
+      ctx.save();
+      const mid = (a0 + a1)/2;
+      ctx.rotate(mid);
+      ctx.translate(r * 0.62, 0);
+
+      // fit text
+      ctx.fillStyle = "rgba(0,0,0,.78)";
+      ctx.font = "800 26px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const maxW = r * 0.55;
+      let t = label;
+      while(ctx.measureText(t).width > maxW && t.length > 2){
+        t = t.slice(0, -1);
+      }
+      if(t !== label) t = t.slice(0, Math.max(1, t.length-1)) + "…";
+
+      // little shadow for readability
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.translate(2,2);
+      ctx.fillText(t, 0, 0);
+      ctx.restore();
+
+      ctx.globalAlpha = 1;
+      ctx.fillText(t, 0, 0);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // center hub
+    ctx.beginPath();
+    ctx.arc(cx, cy, 88, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(8,12,26,.60)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.18)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function updateCount(){
+    countPill.textContent = `${items.length} פריטים`;
+  }
+
+  // pointer is at top (angle -90deg in canvas space). Determine winner based on baseAngle.
+  function getWinnerIndex(angle){
+    const n = items.length;
+    if(n === 0) return -1;
+
+    const slice = (Math.PI*2) / n;
+
+    // We want the slice that ends up under the pointer at -90deg (top).
+    // Convert pointer angle in world space relative to wheel rotation.
+    let pointer = -Math.PI/2; // top
+    // wheel rotated by baseAngle, so relative angle is pointer - baseAngle
+    let rel = pointer - angle;
+    rel = ((rel % (Math.PI*2)) + (Math.PI*2)) % (Math.PI*2);
+
+    const idx = Math.floor(rel / slice);
+    return idx;
+  }
+
+  function maybeTick(angle){
+    if(items.length < 2) return;
+    const idx = getWinnerIndex(angle);
+    if(idx !== lastTickIndex){
+      lastTickIndex = idx;
+      tick();
+    }
+  }
+
+  // easing out
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+  async function spin(){
+    if(spinning) return;
+    if(items.length === 0){
+      showToast("אין פריטים לסיבוב 😅");
+      setStatus("חסר תוכן", "warn");
+      return;
+    }
+
+    spinning = true;
+    setStatus("מסתובב…", "spin");
+    btnSpin.disabled = true;
+    centerSpin.style.pointerEvents = "none";
+
+    // random target: several turns + random extra
+    const secs = Number(duration.value);
+    const turns = rand(4, 7);
+    const extra = rand(0, Math.PI*2);
+    const start = performance.now();
+    const startAngle = baseAngle;
+    const target = startAngle + turns * Math.PI*2 + extra;
+
+    lastTickIndex = getWinnerIndex(baseAngle);
+
+    function frame(now){
+      const t = clamp((now - start) / (secs*1000), 0, 1);
+      const k = easeOutCubic(t);
+      baseAngle = startAngle + (target - startAngle) * k;
+
+      maybeTick(baseAngle);
+      drawWheel();
+
+      if(t < 1){
+        requestAnimationFrame(frame);
+      }else{
+        // finalize
+        baseAngle = target;
+        drawWheel();
+        spinning = false;
+
+        const winIdx = getWinnerIndex(baseAngle);
+        const winner = items[winIdx];
+
+        winnerText.textContent = winner ?? "—";
+        showToast(`הזוכה: ${winner}`);
+        popConfetti();
+
+        // remove winner if enabled
+        if(removeWinner.checked && winIdx >= 0){
+          items.splice(winIdx, 1);
+          colors = makePalette(Math.max(items.length, 1));
+          itemsInput.value = items.join("\n");
+          updateCount();
+          drawWheel();
+        }
+
+        setStatus("מוכן", "ready");
+        btnSpin.disabled = false;
+        centerSpin.style.pointerEvents = "auto";
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function applyFromTextarea(){
+    const arr = parseItems(itemsInput.value);
+    items = arr;
+    colors = makePalette(Math.max(items.length, 1));
+    baseAngle = 0;
+    lastTickIndex = -1;
+    updateCount();
+    drawWheel();
+    setStatus(items.length ? "מוכן" : "חסר תוכן", items.length ? "ready" : "warn");
+  }
+
+  // ---------- Events ----------
+  btnApply.addEventListener("click", applyFromTextarea);
+  btnSpin.addEventListener("click", spin);
+  centerSpin.addEventListener("click", spin);
+  centerSpin.addEventListener("keydown", (e) => {
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      spin();
+    }
+  });
+
+  btnCopy.addEventListener("click", async () => {
+    const w = winnerText.textContent.trim();
+    if(!w || w === "—"){ showToast("עוד אין זוכה להעתקה"); return; }
+    try{
+      await navigator.clipboard.writeText(w);
+      showToast("הועתק ✅");
+    }catch{
+      showToast("לא הצלחתי להעתיק (הרשאות דפדפן)");
+    }
+  });
+
+  btnReset.addEventListener("click", () => {
+    items = [];
+    colors = makePalette(1);
+    itemsInput.value = "";
+    winnerText.textContent = "—";
+    baseAngle = 0;
+    updateCount();
+    drawWheel();
+    setStatus("מוכן", "ready");
+    showToast("אופס! אופס… איפוס בוצע");
+  });
+
+  btnShuffleItems.addEventListener("click", () => {
+    if(items.length < 2){ showToast("אין מה לערבב"); return; }
+    shuffle(items);
+    itemsInput.value = items.join("\n");
+    drawWheel();
+    showToast("ערבבתי סדר");
+  });
+
+  btnShuffleColors.addEventListener("click", () => {
+    if(items.length === 0){ showToast("אין פריטים"); return; }
+    colors = makePalette(items.length);
+    shuffle(colors);
+    drawWheel();
+    showToast("ערבבתי צבעים");
+  });
+
+  btnLoadDemo.addEventListener("click", () => {
+    itemsInput.value = [
+      "פיצה 🍕",
+      "סושי 🍣",
+      "המבורגר 🍔",
+      "שווארמה 🥙",
+      "פסטה 🍝",
+      "סלט 🥗",
+      "טאקו 🌮",
+      "גלידה 🍦"
+    ].join("\n");
+    applyFromTextarea();
+    showToast("נטענה דוגמה");
+  });
+
+  duration.addEventListener("input", () => {
+    durVal.textContent = duration.value;
+  });
+
+  // initial
+  durVal.textContent = duration.value;
+  colors = makePalette(1);
+  drawWheel();
+  updateCount();
+  setStatus("מוכן", "ready");
+
+})();
+</script>
+</body>
+</html>
